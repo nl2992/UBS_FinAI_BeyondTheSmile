@@ -3,7 +3,7 @@
 FastAPI backend implementing the API contract at docs/API_CONTRACT.md.
 Run from the project root so that `finai` imports resolve:
 
-    cd /path/to/14-01-UBS_SH
+    cd /path/to/UBS_FinAI_BeyondTheSmile
     ~/.venvs/beyond-the-smile/bin/python -m uvicorn backend.main:app --port 8000
 """
 from __future__ import annotations
