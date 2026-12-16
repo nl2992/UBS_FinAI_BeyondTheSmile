@@ -136,7 +136,7 @@ outputs/          generated risk-alert reports
 notebooks/        the original research notebooks the pipeline was ported from
 docs/             API contract, README figures, screenshots and demo
 tests/            backend pytest suite
-scripts/          dev.sh, codespace_start.sh, make_figures.py
+scripts/          dev.sh and make_figures.py
 docker/           backend Dockerfile
 ```
 
