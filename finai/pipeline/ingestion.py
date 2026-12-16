@@ -1,8 +1,4 @@
-"""Panel ingestion: mixed-format date parsing and column taxonomy.
-
-Ported unchanged from FX_IV_VolBacktest.ipynb / SentimentReport.ipynb so the
-rest of the pipeline behaves identically to the original notebooks.
-"""
+"""Panel ingestion: mixed-format date parsing and column taxonomy."""
 from __future__ import annotations
 
 import re

@@ -32,10 +32,6 @@ frontend/dist/
 # Pre-built store (rebuilt at image-build time by run_pipeline)
 finai/store/
 
-# Jupyter notebooks (not needed at runtime)
-*.ipynb
-
 # Research material not needed at runtime
 datasets/news/
-notebooks/
 docs/

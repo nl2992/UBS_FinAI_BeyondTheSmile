@@ -1,6 +1,6 @@
 """Rolling, no-lookahead LightGBM forecaster on the same design matrix as HAR-X.
 
-This model is new (it is not in the original notebooks). It gives
+It gives
 shap_explain.py a model with exact SHAP support (TreeExplainer) to compare
 against the HAR-X linear attribution.
 """

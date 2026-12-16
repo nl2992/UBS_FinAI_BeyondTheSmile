@@ -1,8 +1,7 @@
 """LLM-generated 'UBS Professional Risk Alert' reports from HAR-X/GBM driver
 attribution + FinBERT sentiment, grounded strictly in a structured payload.
 
-Ported from SentimentReport.ipynb; the OpenAI Responses API call is replaced
-with the shared DeepSeek chat-completions client.
+Generation goes through the shared DeepSeek chat-completions client.
 """
 from __future__ import annotations
 
