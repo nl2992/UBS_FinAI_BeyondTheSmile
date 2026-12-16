@@ -14,6 +14,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# Importing the chat module runs load_dotenv(). Do it once, up front, so a local
+# .env cannot re-add DEEPSEEK_API_KEY in the middle of a test that removed it.
+import finai.app.chat  # noqa: E402,F401
+
 import pytest
 from fastapi.testclient import TestClient
 
