@@ -1,8 +1,7 @@
 """Rolling, no-lookahead volatility models: GARCH(1,1), MIDAS-GARCH, HAR-X.
 
-Ported from FX_IV_VolBacktest.ipynb sections 6-7. Math is unchanged from the
-notebook; only reorganised into a module and given a shared `pick_macro_exog_cols`
-so gbm_model.py can reuse the exact same design matrix as HAR-X.
+`pick_macro_exog_cols` is shared so gbm_model.py can reuse the exact same
+design matrix as HAR-X.
 """
 from __future__ import annotations
 

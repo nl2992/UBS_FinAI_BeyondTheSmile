@@ -1,7 +1,4 @@
-"""Mean-model de-meaning (AR(1)) and standardisation, plus shared vol-model utils.
-
-Ported from FX_IV_VolBacktest.ipynb sections 5-6.
-"""
+"""Mean-model de-meaning (AR(1)) and standardisation, plus shared vol-model utils."""
 from __future__ import annotations
 
 import numpy as np

@@ -1,7 +1,6 @@
 """Leakage-safe PCA factor extraction on CNY/CNH implied-vol surface blocks.
 
-Ported from FX_IV_VolBacktest.ipynb (section 2-3) / SentimentReport.ipynb
-(build_factors_safe). PCA is always fit on the in-sample window only.
+PCA is always fit on the in-sample window only.
 """
 from __future__ import annotations
 

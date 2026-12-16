@@ -1,9 +1,7 @@
 """News cleaning (DeepSeek) + FinBERT sentiment scoring + date alignment.
 
-Ported from SentimentReport.ipynb. The cleaning step originally called the
-OpenAI Responses API with a hardcoded key; it now goes through the shared
-DeepSeek client (finai.pipeline.llm_client), reading the key from the
-DEEPSEEK_API_KEY env var.
+The cleaning step goes through the shared DeepSeek client
+(finai.pipeline.llm_client), reading the key from the DEEPSEEK_API_KEY env var.
 """
 from __future__ import annotations
 
