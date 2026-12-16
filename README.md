@@ -32,7 +32,7 @@ For that date the terminal reports realized RV of 0.488 against a HAR-X forecast
 
 ## Ask the data
 
-<img src="docs/screenshots/assistant.png" alt="The research assistant answering a question about 2025-12-16, with numbered sources beside it" width="900">
+<img src="docs/screenshots/assistant.png" alt="The research assistant answering a question about the PBOC fixing, with numbered citations and a sources panel" width="900">
 
 Each question goes through retrieval before the model sees it:
 
@@ -40,7 +40,7 @@ Each question goes through retrieval before the model sees it:
 2. **Ground.** The top passages are numbered S1, S2, and so on, and handed to the model with an instruction to cite them. The model can search again, or call typed tools for exact forecasts, SHAP drivers, sentiment and alert text.
 3. **Cite.** Answers carry numbered citations. Click one and the Sources panel jumps to the passage behind it.
 
-Without a `DEEPSEEK_API_KEY`, the assistant runs in retrieval mode: the same index, the same sources panel and the model snapshot for any date in the question, but a list of evidence rather than a written answer. The demo above runs in that mode. If the model call fails, the reply falls back to retrieval mode instead of an error.
+Without a `DEEPSEEK_API_KEY`, the assistant runs in retrieval mode: the same index, the same sources panel and the model snapshot for any date in the question, but a list of evidence rather than a written answer. The demo above uses written answers from the model: tables, bullets and citations render in the chat, and the Sources panel follows the latest reply. If the model call fails, the reply falls back to retrieval mode instead of an error.
 
 ## How it works
 
