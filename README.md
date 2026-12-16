@@ -96,17 +96,6 @@ The same grounded analyst is exposed at `/v1/chat/completions` as the model `bey
 
 ## Run it
 
-### GitHub Codespaces
-
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/nl2992/UBS_FinAI_BeyondTheSmile)
-
-The full stack runs in a Codespace and takes about 3 minutes to start.
-
-1. Add `DEEPSEEK_API_KEY` as a Codespaces secret (GitHub → Settings → Secrets and variables → Codespaces) before creating the Codespace. Without it everything works except the streaming chat.
-2. Create the Codespace and wait for `postCreate` to finish. It builds the model store for three CNH factors.
-3. In the integrated terminal, run `bash scripts/codespace_start.sh`.
-4. Open the forwarded port 5173 and try the chat. The API and Swagger UI are on port 8000 (`/docs`).
-
 ### Local
 
 ```bash
