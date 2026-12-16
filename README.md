@@ -20,9 +20,11 @@ Two decades of vol-surface data go in. Leakage-safe factor models, explainable f
 
 ## Demo video
 
-<video src="docs/media/demo.mp4" controls muted width="100%"></video>
+<p align="center">
+  <a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Demo of the Beyond the Smile terminal" width="900"></a>
+</p>
 
-A 40-second walkthrough of the terminal: realized vs HAR-X and GBM forecasts, the out-of-sample league table, per-date SHAP drivers, monthly attribution and the risk-alert reader. If the player does not load, open [docs/media/demo.mp4](docs/media/demo.mp4) directly.
+A 40-second walkthrough of the terminal: realized vs HAR-X and GBM forecasts, the out-of-sample league table, per-date SHAP drivers, monthly attribution and the risk-alert reader. Click the animation for the full-quality [MP4](docs/media/demo.mp4).
 
 ---
 
