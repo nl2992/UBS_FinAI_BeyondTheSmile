@@ -1,10 +1,10 @@
 <div align="center">
 
-# 📈 Beyond the Smile
+# Beyond the Smile
 
-### UBS Fin AI Bootcamp - CNY/CNH Volatility Intelligence
+### UBS Fin AI Bootcamp: CNY/CNH volatility intelligence
 
-**Decomposing the USD/CNY & USD/CNH implied-volatility surface - beyond ATM, beyond the smile.**
+Decomposes the USD/CNY and USD/CNH implied-volatility surfaces beyond ATM and beyond the smile.
 
 [![CI](https://github.com/nl2992/UBS_FinAI_BeyondTheSmile/actions/workflows/ci.yml/badge.svg)](https://github.com/nl2992/UBS_FinAI_BeyondTheSmile/actions)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
@@ -12,31 +12,37 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20%2B%20SSE-009688)
 ![Tests](https://img.shields.io/badge/tests-36%20backend%20%2B%2019%20frontend-success)
 
-*Two decades of vol-surface data → leakage-safe factor models → explainable forecasts → an AI research terminal that shows its work.*
+Two decades of vol-surface data go in. Leakage-safe factor models, explainable forecasts and an AI research terminal that cites its numbers come out.
 
 </div>
 
 ---
 
-## Live demo (GitHub Codespaces)
+## Demo video
+
+<video src="docs/media/demo.mp4" controls muted width="100%"></video>
+
+A 40-second walkthrough of the terminal: realized vs HAR-X and GBM forecasts, the out-of-sample league table, per-date SHAP drivers, monthly attribution and the risk-alert reader. If the player does not load, open [docs/media/demo.mp4](docs/media/demo.mp4) directly.
+
+---
+
+## Live demo on GitHub Codespaces
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/nl2992/UBS_FinAI_BeyondTheSmile)
 
-No local install needed - the full stack (FastAPI + React + model store) runs inside a Codespace in about 3 minutes.
-
-**Steps:**
+The full stack (FastAPI, React and the model store) runs inside a Codespace and takes about 3 minutes to start. No local install is needed.
 
 1. Fork (or use) the repo, then click **Code -> Codespaces -> Create codespace on main** (or the badge above).
 2. **Add your `DEEPSEEK_API_KEY` as a Codespaces secret** before creating the Codespace (or rebuild after adding it):
    - GitHub -> Settings -> Secrets and variables -> Codespaces -> New repository secret
    - Name: `DEEPSEEK_API_KEY` | Value: your DeepSeek API key
-   - Without the secret, every feature works except the streaming chat.
-3. Wait for `postCreate` to finish (~3 min - it builds the vol model store for three CNH factors).
+   - Without the secret, everything works except the streaming chat.
+3. Wait for `postCreate` to finish (about 3 minutes; it builds the vol model store for three CNH factors).
 4. In the integrated terminal, run:
    ```bash
    bash scripts/codespace_start.sh
    ```
-5. Codespaces will auto-forward port **5173**. Click **Open in Browser** (or the PORTS panel) and try the chat:
+5. Codespaces forwards port 5173. Click Open in Browser (or use the PORTS panel) and try the chat:
 
    > **"What drove CNH ATM vol on 2025-12-16?"**
 
@@ -50,20 +56,20 @@ Ask it a question like:
 
 > **"What drove CNH ATM vol on 2025-12-16?"**
 
-and the terminal streams back a grounded answer - realized RV **0.488** vs HAR-X forecast **0.538**, dominant SHAP driver **prior-week volatility (+1.08)**, with China onshore repo-rate changes and CSI 300 spillovers flagged in the GBM view. Every number is fetched live from the model store via tool calls; **the LLM cannot invent figures**.
+and the terminal streams back a grounded answer: realized RV 0.488 against a HAR-X forecast of 0.538, with prior-week volatility (+1.08) as the largest SHAP driver. The GBM view also flags China onshore repo-rate changes and CSI 300 spillovers. Every number is fetched from the model store through tool calls, so the LLM has no way to invent figures.
 
-Behind that sits a full research stack:
+The research stack behind it:
 
 | | |
 |---|---|
-| 🧠 **Factor models** | PCA decomposition of the CNY & CNH vol surfaces (level / skew / curvature / tails), fit strictly in-sample |
-| 📉 **Vol forecasting** | Rolling, no-lookahead **HAR-X**, **GARCH(1,1)**, **MIDAS-GARCH**, and **LightGBM** - benchmarked OOS with QLIKE & correlation vs naive baselines |
-| 🔍 **Explainability** | **SHAP** on every rolling refit window - `TreeExplainer` for the GBM, `LinearExplainer` for HAR-X - per-date driver attribution + monthly stacked view |
-| 📰 **News intelligence** | **FinBERT** sentiment scoring of curated CNY/CNH news, aligned to panel dates |
-| 🚨 **Risk alerts** | LLM-written, UBS-style daily reports - generated *only* from structured model output |
-| 💬 **Grounded chat** | Streaming DeepSeek assistant with tool-calling against the parquet store (SSE, token-by-token) |
-| 🔌 **OpenAI-compatible API** | The grounded analyst is exposed at `/v1/chat/completions` as model `beyond-the-smile` - plug in **Open WebUI** or any OpenAI client |
-| 📄 **Tear sheets** | One-click branded PDF per factor/model - chart, SHAP drivers, full model table |
+| Factor models | PCA decomposition of the CNY & CNH vol surfaces (level / skew / curvature / tails), fit strictly in-sample |
+| Vol forecasting | Rolling, no-lookahead **HAR-X**, **GARCH(1,1)**, **MIDAS-GARCH**, and **LightGBM** - benchmarked out of sample with QLIKE and correlation against naive baselines |
+| Explainability | **SHAP** on every rolling refit window - `TreeExplainer` for the GBM, `LinearExplainer` for HAR-X - per-date driver attribution + monthly stacked view |
+| News sentiment | **FinBERT** sentiment scoring of curated CNY/CNH news, aligned to panel dates |
+| Risk alerts | LLM-written, UBS-style daily reports - generated *only* from structured model output |
+| Grounded chat | Streaming DeepSeek assistant with tool-calling against the parquet store (SSE, token-by-token) |
+| OpenAI-compatible API | The grounded analyst is exposed at `/v1/chat/completions` as model `beyond-the-smile` - works with Open WebUI or any OpenAI client |
+| Tear sheets | One-click branded PDF per factor/model - chart, SHAP drivers, full model table |
 
 ## Architecture
 
@@ -78,7 +84,7 @@ flowchart LR
     D --> H["Open WebUI<br/>chat client via /v1<br/>model: beyond-the-smile"]
 ```
 
-**No look-ahead, anywhere.** IS/OOS split at 2019-12-31: PCA loadings, AR(1) de-meaning, scaling constants, and every rolling model fit use only information available at the time of the forecast.
+There is no look-ahead anywhere. The in-sample/out-of-sample split is at 2019-12-31. PCA loadings, AR(1) de-meaning, scaling constants, and every rolling model fit use only information available at the time of the forecast.
 
 ## Quick start
 
@@ -94,18 +100,18 @@ cp .env.example .env          # add your DEEPSEEK_API_KEY
 ./scripts/dev.sh              # add --with-openwebui for the chat client
 ```
 
-→ **http://localhost:5173** - the terminal. **http://localhost:8000/docs** - the API.
+The terminal is at http://localhost:5173 and the API docs are at http://localhost:8000/docs.
 
-### 🐳 Docker
+### Docker
 
 ```bash
 echo "DEEPSEEK_API_KEY=sk-..." > .env
 docker compose up --build     # terminal at http://localhost:8080
 ```
 
-The backend image bakes the entire model store at build time - containers start instantly. The nginx layer proxies `/api` with SSE-safe streaming. No keys are ever baked into images. The compose stack also starts **Open WebUI at http://localhost:3000**, pre-wired to the `beyond-the-smile` model (auth disabled for demo).
+The backend image includes the full model store, built at image build time, so containers start quickly. The nginx layer proxies `/api` with SSE-safe streaming. No keys are ever baked into images. The compose stack also starts Open WebUI at http://localhost:3000, pre-wired to the `beyond-the-smile` model (auth disabled for demo).
 
-### 💬 Open WebUI chat client
+### Open WebUI chat client
 
 The backend speaks the OpenAI Chat Completions protocol at `/v1`, so Open WebUI works out of the box:
 
@@ -114,22 +120,22 @@ The backend speaks the OpenAI Chat Completions protocol at `/v1`, so Open WebUI 
 ./scripts/dev.sh --with-openwebui     # Open WebUI at http://localhost:3000
 ```
 
-The instance is branded "Beyond the Smile - UBS Fin AI Bootcamp" and defaults to the `beyond-the-smile` model - every answer is tool-grounded in the parquet store, with a "consulting data store" progress line streamed while it queries. For the fully UBS-styled experience, use the React terminal; Open WebUI adds chat history, multi-turn threads, and prompt management on top of the same grounded analyst.
+The instance is branded "Beyond the Smile - UBS Fin AI Bootcamp" and defaults to the `beyond-the-smile` model - every answer is tool-grounded in the parquet store, with a "consulting data store" progress line streamed while it queries. The React terminal has the full UBS styling. Open WebUI adds chat history, multi-turn threads and prompt management on top of the same analyst.
 
 ## The terminal
 
 | Page | What you get |
 |---|---|
-| **Overview** | Branded landing - methodology walk-through + live OOS metrics |
-| **Terminal** | Realized vs HAR-X vs GBM vol · OOS model league table · per-date SHAP drivers · monthly attribution stacks · **PDF tear-sheet export** |
-| **Risk Alerts** | FinBERT sentiment strip · generated UBS-style daily reports |
-| **Chat** | Streaming grounded Q&A - watch it consult the data store in real time |
+| Overview | Branded landing - methodology walk-through + live OOS metrics |
+| Terminal | Realized vs HAR-X vs GBM vol · OOS model league table · per-date SHAP drivers · monthly attribution stacks · PDF tear-sheet export |
+| Risk Alerts | FinBERT sentiment strip · generated UBS-style daily reports |
+| Chat | Streaming grounded Q&A - watch it consult the data store in real time |
 
 ## Engineering
 
-- **55 automated tests** - 36 backend (every endpoint, incl. SSE frames + streaming-generator unit tests) + 19 frontend (SSE chunk-boundary parsing, typed error contract) - all gated in **GitHub Actions CI** on every push, which rebuilds the model store from raw data first.
-- **API contract** - [docs/API_CONTRACT.md](docs/API_CONTRACT.md) is the single source of truth both halves build against.
-- **Reproducible** - pinned CI deps ([requirements-ci.txt](requirements-ci.txt)), containerized runtime, deterministic pipeline (`python -m finai.pipeline.run_pipeline`).
+- 55 automated tests: 36 backend (every endpoint, including SSE frames and streaming-generator unit tests) and 19 frontend (SSE chunk-boundary parsing, typed error contract). GitHub Actions CI runs all of them on every push, after rebuilding the model store from raw data.
+- API contract: [docs/API_CONTRACT.md](docs/API_CONTRACT.md) is the single reference that the backend and frontend both build against.
+- Reproducible: CI dependencies are pinned ([requirements-ci.txt](requirements-ci.txt)), the runtime is containerized, and the pipeline is deterministic (`python -m finai.pipeline.run_pipeline`).
 
 ## Repo map
 
@@ -146,10 +152,10 @@ scripts/dev.sh    one-command dev environment
 
 ## Methodology notes
 
-- **Surface blocks**: ATM (level, 2 PCs), 25Δ risk-reversal (skew), 25Δ butterfly (curvature), 10Δ RR/BF (tails) - per market, log-diff for ATM, level-diff for wings.
-- **HAR-X**: forecasts log RV(t+1) from daily/weekly/monthly RV terms + ~40 macro exogenous drivers (repo rates, yields, DXY, VIX, equity & FX proxies), refit every 21 days on a 1,260-day window.
-- **SHAP**: one explainer per refit window, so attribution always reflects the coefficients actually used for that forecast - persisted long-format for the API and chat tools.
-- **Grounding discipline**: both the risk-alert generator and the chat assistant operate under "write only from this data" prompts, with the chat additionally forced through typed tool calls.
+- Surface blocks: ATM (level, 2 PCs), 25Δ risk-reversal (skew), 25Δ butterfly (curvature), 10Δ RR/BF (tails) - per market, log-diff for ATM, level-diff for wings.
+- HAR-X: forecasts log RV(t+1) from daily/weekly/monthly RV terms + ~40 macro exogenous drivers (repo rates, yields, DXY, VIX, equity & FX proxies), refit every 21 days on a 1,260-day window.
+- SHAP: one explainer per refit window, so attribution always reflects the coefficients actually used for that forecast - persisted long-format for the API and chat tools.
+- Grounding: both the risk-alert generator and the chat assistant operate under "write only from this data" prompts, with the chat additionally forced through typed tool calls.
 
 ---
 
