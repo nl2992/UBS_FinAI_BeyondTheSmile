@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "figures"
 STORE = ROOT / "finai" / "store"
 FACTOR, DATE = "CNH_ATM_PC1", "2025-12-16"
-ACCENT, DARK, TEAL, AMBER, GRID = "#2F6FE4", "#2E2E2E", "#1FA88A", "#D9962B", "#D9D9D9"
+ACCENT, DARK, TEAL, AMBER, GRID = "#E60000", "#2E2E2E", "#8E8D83", "#5A5D5C", "#D9D9D9"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "axes.edgecolor": "#8A8A8A", "axes.labelcolor": DARK,
@@ -88,7 +88,7 @@ def attribution_figure(client):
     rows = [{"period": s["period"], **s["values"]} for s in r["series"]]
     df = pd.DataFrame(rows).set_index("period").fillna(0)[r["features"]]
     df.index = pd.PeriodIndex(df.index, freq="M").to_timestamp()
-    palette = [ACCENT, TEAL, AMBER, "#7C5CD6", "#D9648A", "#3FA7D6", "#B8BEC6"]
+    palette = [ACCENT, "#FF8A8A", "#8E8D83", "#5A5D5C", "#F2C4C4", "#BCBAB6", "#E3E3E3"]
     fig, ax = plt.subplots(figsize=(10, 3.8))
     pos = neg = pd.Series(0.0, index=df.index)
     for i, c in enumerate(df.columns):

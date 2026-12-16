@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #0b0d10;
-  --color-panel: #13161a;
-  --color-edge: #232830;
-  --color-ink: #eef1f5;
-  --color-muted: #8e97a3;
-  --color-accent: #5b9bff;
+  --color-page: #0d0d0d;
+  --color-panel: #171616;
+  --color-edge: #2b2928;
+  --color-ink: #f5f3f1;
+  --color-muted: #9d9a95;
+  --color-accent: #e60000;
+  --color-accent-ink: #ff5a5a;
   --color-ubs: #e60000;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -22,7 +23,7 @@ body,
 
 body {
   background:
-    radial-gradient(1200px 500px at 70% -10%, rgb(91 155 255 / 0.07), transparent 60%),
+    radial-gradient(1200px 500px at 70% -10%, rgb(230 0 0 / 0.07), transparent 60%),
     var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -37,16 +38,16 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a3038;
+  background: #2f2d2b;
   border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #39414b;
+  background: #403d3a;
 }
 
 select option {
-  background-color: #13161a;
-  color: #eef1f5;
+  background-color: #171616;
+  color: #f5f3f1;
 }
 
 :focus-visible {

@@ -199,19 +199,19 @@ export default function Overview() {
         <div className="flex flex-wrap gap-3">
           <Link
             to="/terminal"
-            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent-ink ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Terminal
           </Link>
           <Link
             to="/alerts"
-            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent-ink ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Risk Alerts
           </Link>
           <Link
             to="/chat"
-            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent-ink ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Chat
           </Link>
