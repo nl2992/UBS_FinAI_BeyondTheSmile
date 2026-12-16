@@ -38,8 +38,8 @@ interface MetricCardProps {
 
 function MetricCard({ label, value, sub }: MetricCardProps) {
   return (
-    <div className="flex flex-col gap-1 rounded-sm border border-edge bg-panel px-4 py-3">
-      <span className="font-mono text-[10px] uppercase tracking-widest text-muted">{label}</span>
+    <div className="flex flex-col gap-1 rounded-2xl border border-edge bg-panel px-4 py-3">
+      <span className="text-xs text-muted">{label}</span>
       <span className="font-mono text-2xl font-semibold text-ink">{value}</span>
       {sub && <span className="font-mono text-[10px] text-muted">{sub}</span>}
     </div>
@@ -92,28 +92,28 @@ export default function Overview() {
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="space-y-3 pt-4">
         <h1 className="text-4xl font-bold tracking-tight leading-tight">
-          <span className="text-ubs">Beyond</span> the Smile
+          Beyond the Smile
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted">
           Decomposing the USD/CNY &amp; USD/CNH volatility surface - beyond ATM, beyond the smile
         </p>
-        <p className="font-mono text-xs uppercase tracking-widest text-muted/60">
+        <p className="text-xs text-muted/70">
           UBS Fin AI Bootcamp
         </p>
       </section>
 
       {/* ── Methodology strip ────────────────────────────────────────── */}
       <section className="space-y-3">
-        <h2 className="text-[10px] font-semibold uppercase tracking-widest text-muted">
+        <h2 className="text-xs font-medium text-muted">
           Methodology
         </h2>
         <div className="flex flex-wrap gap-3">
           {METHODS.map((m) => (
             <div
               key={m.title}
-              className="min-w-[160px] flex-1 rounded-sm border border-edge border-l-2 border-l-ubs bg-panel p-4"
+              className="min-w-[160px] flex-1 rounded-2xl border border-edge bg-panel p-4"
             >
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-ink">
+              <p className="mb-1.5 text-sm font-semibold text-ink">
                 {m.title}
               </p>
               <p className="text-xs leading-relaxed text-muted">{m.body}</p>
@@ -124,7 +124,7 @@ export default function Overview() {
 
       {/* ── Live metrics ─────────────────────────────────────────────── */}
       <section className="space-y-3">
-        <h2 className="text-[10px] font-semibold uppercase tracking-widest text-muted">
+        <h2 className="text-xs font-medium text-muted">
           Live Metrics
           {factors.length > 0 && (
             <span className="ml-2 normal-case tracking-normal text-muted/60">
@@ -193,25 +193,25 @@ export default function Overview() {
 
       {/* ── CTA links ────────────────────────────────────────────────── */}
       <section className="space-y-3">
-        <h2 className="text-[10px] font-semibold uppercase tracking-widest text-muted">
+        <h2 className="text-xs font-medium text-muted">
           Explore
         </h2>
         <div className="flex flex-wrap gap-3">
           <Link
             to="/terminal"
-            className="rounded-sm border border-ubs px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-ubs transition-colors hover:bg-ubs hover:text-white"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Terminal
           </Link>
           <Link
             to="/alerts"
-            className="rounded-sm border border-ubs px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-ubs transition-colors hover:bg-ubs hover:text-white"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Risk Alerts
           </Link>
           <Link
             to="/chat"
-            className="rounded-sm border border-ubs px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-ubs transition-colors hover:bg-ubs hover:text-white"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Chat
           </Link>

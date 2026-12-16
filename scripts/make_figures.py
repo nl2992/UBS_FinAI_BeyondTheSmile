@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "figures"
 STORE = ROOT / "finai" / "store"
 FACTOR, DATE = "CNH_ATM_PC1", "2025-12-16"
-RED, DARK, MID, GRID = "#E60000", "#2E2E2E", "#8A8A8A", "#D9D9D9"
+ACCENT, DARK, TEAL, AMBER, GRID = "#2F6FE4", "#2E2E2E", "#1FA88A", "#D9962B", "#D9D9D9"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "axes.edgecolor": MID, "axes.labelcolor": DARK,
+    "font.family": "DejaVu Sans", "axes.edgecolor": "#8A8A8A", "axes.labelcolor": DARK,
     "xtick.color": DARK, "ytick.color": DARK, "axes.spines.top": False,
     "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
     "grid.linewidth": 0.6, "figure.dpi": 100, "savefig.dpi": 160,
@@ -37,8 +37,8 @@ def forecast_figure():
     sm = d[["rv_realized", "rv_forecast_harx", "rv_forecast_gbm"]].rolling(21).mean().dropna()
     fig, ax = plt.subplots(figsize=(10, 3.8))
     ax.plot(sm.index, sm.rv_realized, color=DARK, lw=1.4, label="Realized")
-    ax.plot(sm.index, sm.rv_forecast_harx, color=RED, lw=1.2, label="HAR-X forecast")
-    ax.plot(sm.index, sm.rv_forecast_gbm, color=MID, lw=1.2, label="GBM forecast")
+    ax.plot(sm.index, sm.rv_forecast_harx, color=ACCENT, lw=1.2, label="HAR-X forecast")
+    ax.plot(sm.index, sm.rv_forecast_gbm, color=TEAL, lw=1.2, label="GBM forecast")
     ax.set_title(f"{FACTOR}: out-of-sample realized vs forecast RV (21-day mean)", loc="left", fontweight="bold")
     ax.legend(frameon=False, ncol=3, loc="upper left")
     fig.tight_layout()
@@ -55,7 +55,7 @@ def league_figure():
         (axes[1], "QLIKE_daily", "Daily QLIKE loss (lower is better)", False),
     ]:
         s = e[col].dropna().sort_values(ascending=asc)
-        colors = [RED if m == "HAR-X" else MID if m == "GBM" else GRID for m in s.index]
+        colors = [ACCENT if m == "HAR-X" else TEAL if m == "GBM" else GRID for m in s.index]
         ax.barh(s.index, s.values, color=colors)
         ax.set_title(title, loc="left", fontsize=9.5, fontweight="bold")
         ax.grid(axis="y", visible=False)
@@ -72,7 +72,7 @@ def shap_figure(client):
     for ax, model in zip(axes, ["HAR-X", "GBM"]):
         r = client.get("/api/shap", params={"factor": FACTOR, "date": DATE, "model": model, "k": 6}).json()
         dr = pd.DataFrame(r["drivers"]).iloc[::-1]
-        ax.barh(dr.feature, dr.shap_value, color=[RED if v > 0 else MID for v in dr.shap_value])
+        ax.barh(dr.feature, dr.shap_value, color=[ACCENT if v > 0 else AMBER for v in dr.shap_value])
         ax.axvline(0, color=DARK, lw=0.8)
         ax.set_title(model, loc="left", fontweight="bold")
         ax.grid(axis="y", visible=False)
@@ -88,7 +88,7 @@ def attribution_figure(client):
     rows = [{"period": s["period"], **s["values"]} for s in r["series"]]
     df = pd.DataFrame(rows).set_index("period").fillna(0)[r["features"]]
     df.index = pd.PeriodIndex(df.index, freq="M").to_timestamp()
-    palette = [RED, "#7A0000", DARK, "#5C5C5C", MID, "#BDBDBD", "#E3E3E3"]
+    palette = [ACCENT, TEAL, AMBER, "#7C5CD6", "#D9648A", "#3FA7D6", "#B8BEC6"]
     fig, ax = plt.subplots(figsize=(10, 3.8))
     pos = neg = pd.Series(0.0, index=df.index)
     for i, c in enumerate(df.columns):

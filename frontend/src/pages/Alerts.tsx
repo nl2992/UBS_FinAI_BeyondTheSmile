@@ -69,12 +69,12 @@ export default function Alerts() {
             {sentRows.map((row, i) => (
               <div
                 key={`${row.doc_id}-${i}`}
-                className="flex min-w-[180px] flex-col gap-1 rounded-sm border border-edge bg-page px-3 py-2.5"
+                className="flex min-w-[180px] flex-col gap-1 rounded-lg border border-edge bg-page px-3 py-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[10px] text-muted">{row.date}</span>
                   <span
-                    className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${sentimentBadgeClass(row.label)}`}
+                    className={`rounded-lg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${sentimentBadgeClass(row.label)}`}
                   >
                     {row.label}
                   </span>
@@ -108,9 +108,9 @@ export default function Alerts() {
               <li key={a.date}>
                 <button
                   onClick={() => setSelected(a.date)}
-                  className={`w-full rounded-sm border border-l-2 px-3 py-2.5 text-left transition-colors ${
+                  className={`w-full rounded-lg border border-l-2 px-3 py-2.5 text-left transition-colors ${
                     selected === a.date
-                      ? 'border-edge border-l-ubs bg-page'
+                      ? 'border-accent/50 bg-white/[0.05]'
                       : 'border-transparent border-l-edge bg-page/40 hover:bg-page'
                   }`}
                 >
