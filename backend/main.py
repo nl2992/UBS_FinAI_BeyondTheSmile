@@ -154,7 +154,7 @@ class ChatResponse(BaseModel):
 # Helpers
 # ---------------------------------------------------------------------------
 
-NLP_OUTPUTS_DIR = Path(__file__).resolve().parents[1] / "NLP Outputs"
+NLP_OUTPUTS_DIR = Path(__file__).resolve().parents[1] / "outputs" / "risk_alerts"
 _DATE_RE = re.compile(r"risk_alert_(\d{4}-\d{2}-\d{2})\.txt$")
 
 

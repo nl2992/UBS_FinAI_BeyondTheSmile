@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Beyond the Smile - UBS Fin AI Bootcamp: one-command dev environment.
 # Starts the FastAPI backend (:8000) and the React frontend (:5173).
-# Usage: ./scripts/dev.sh [--with-openwebui] [--with-streamlit]
+# Usage: ./scripts/dev.sh [--with-openwebui]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -47,11 +47,6 @@ for arg in "$@"; do
       ) > /tmp/bts_openwebui.log 2>&1 &
       pids+=($!)
       ;;
-    --with-streamlit)
-      echo "Starting Streamlit on :8501 ..."
-      (cd "$ROOT" && exec "$PY" -m streamlit run finai/app/main.py --server.headless true --server.port 8501) &
-      pids+=($!)
-      ;;
   esac
 done
 
@@ -65,7 +60,6 @@ echo "  terminal   http://localhost:5173"
 echo "  API docs   http://localhost:8000/docs"
 for arg in "$@"; do
   [[ "$arg" == "--with-openwebui" ]] && echo "  open webui http://localhost:3000"
-  [[ "$arg" == "--with-streamlit" ]] && echo "  streamlit  http://localhost:8501"
 done
 echo "Ctrl-C stops everything."
 wait

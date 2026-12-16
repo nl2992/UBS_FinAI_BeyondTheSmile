@@ -1,7 +1,7 @@
 """Thin, cached read-only access to finai/store/*.parquet.
 
-Used by both the Streamlit pages and the chat tool-calling layer, so the two
-surfaces always agree on what "the data" is.
+Used by the REST backend and the chat tool-calling layer, so both always
+agree on what "the data" is.
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def get_sentiment(date: str) -> dict:
 
 
 def get_alert_text(date: str) -> dict:
-    outputs_dir = Path(__file__).resolve().parents[2] / "NLP Outputs"
+    outputs_dir = Path(__file__).resolve().parents[2] / "outputs" / "risk_alerts"
     p = outputs_dir / f"risk_alert_{date}.txt"
     if not p.exists():
         return {"error": f"no risk alert file for date={date}"}
@@ -107,7 +107,7 @@ def get_alert_text(date: str) -> dict:
 
 
 def list_alert_files() -> list[Path]:
-    outputs_dir = Path(__file__).resolve().parents[2] / "NLP Outputs"
+    outputs_dir = Path(__file__).resolve().parents[2] / "outputs" / "risk_alerts"
     if not outputs_dir.exists():
         return []
     return sorted(outputs_dir.glob("risk_alert_*.txt"))

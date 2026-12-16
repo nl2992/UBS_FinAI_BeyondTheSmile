@@ -57,7 +57,7 @@ def _taxonomy(df: pd.DataFrame) -> dict:
 
 
 def load_panel0(path: str | Path) -> tuple[pd.DataFrame, dict]:
-    """Load FINAL_Data.csv (or an .xlsx export) into a clean, numeric, date-indexed panel.
+    """Load datasets/FINAL_Data.csv (or an .xlsx export) into a clean, numeric, date-indexed panel.
 
     Returns (panel0, taxonomy) where taxonomy holds the column-name buckets used
     downstream for PCA block construction and macro-exogenous feature selection.

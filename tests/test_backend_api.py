@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient
 
 FACTOR = "CNH_ATM_PC1"
 SHAP_DATE = "2020-01-01"       # confirmed present in shap_top_drivers.parquet
-ALERT_DATE = "2025-12-02"      # confirmed present in NLP Outputs/
+ALERT_DATE = "2025-12-02"      # confirmed present in outputs/risk_alerts/
 ALERT_DATE_MISSING = "1999-01-01"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
