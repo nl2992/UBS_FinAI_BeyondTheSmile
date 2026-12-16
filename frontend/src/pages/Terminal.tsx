@@ -30,23 +30,22 @@ import {
 import { EmptyNote, ErrorNote, Panel, Spinner, selectClass } from '../components/ui'
 
 const COLORS = {
-  realized: '#ECECEC',
-  harx: '#E60000',
-  gbm: '#8A8D90',
-  grid: '#2A2D30',
-  muted: '#6A6A6A',
+  realized: '#EEF1F5',
+  harx: '#5B9BFF',
+  gbm: '#4FD1B0',
+  grid: '#262B32',
+  muted: '#8E97A3',
 }
 
-// Attribution panel - stable color palette per feature slot.
-// Slot 0 = UBS red (first driver), then muted grey tones, "Other" darkest.
+// Attribution panel: one hue per driver slot, "Other" in neutral grey.
 const ATTRIB_PALETTE = [
-  '#E60000', // UBS red - most impactful driver
-  '#8A8D90',
-  '#6A6A6A',
-  '#AEAEAE',
-  '#4A4A4A',
-  '#C8C8C8',
-  '#3A3A3A', // "Other" - darkest grey
+  '#5B9BFF',
+  '#4FD1B0',
+  '#E3B05A',
+  '#A78BFA',
+  '#F29BB5',
+  '#7DD3FC',
+  '#3A414A', // "Other"
 ]
 
 function attribColor(index: number, total: number): string {
@@ -60,9 +59,9 @@ function fmt(v: number | null | undefined): string {
 }
 
 const tooltipStyle = {
-  backgroundColor: '#1B1E21',
-  border: '1px solid #2A2D30',
-  borderRadius: 2,
+  backgroundColor: '#1A1E23',
+  border: '1px solid #2F353D',
+  borderRadius: 10,
   fontSize: 12,
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
 }
@@ -199,7 +198,7 @@ export default function Terminal() {
     <div className="space-y-4 p-5">
       {/* Factor selector row */}
       <div className="flex items-center gap-3 flex-wrap">
-        <label className="text-xs font-semibold uppercase tracking-widest text-muted">
+        <label className="text-xs font-medium text-muted">
           Vol Factor
         </label>
         <select
@@ -224,7 +223,7 @@ export default function Terminal() {
           <a
             href={`/api/tearsheet?factor=${encodeURIComponent(factor)}&model=${encodeURIComponent(shapModel)}`}
             download
-            className="rounded-sm border border-ubs px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-ubs transition-colors hover:bg-ubs hover:text-white"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Export tear sheet (PDF)
           </a>
@@ -258,7 +257,7 @@ export default function Terminal() {
                 />
                 <Tooltip
                   contentStyle={tooltipStyle}
-                  labelStyle={{ color: '#ECECEC' }}
+                  labelStyle={{ color: '#EEF1F5' }}
                   formatter={(value) =>
                     typeof value === 'number' ? value.toFixed(4) : '-'
                   }
@@ -339,14 +338,14 @@ export default function Terminal() {
           title="SHAP Drivers"
           right={
             <div className="flex items-center gap-2">
-              <div className="flex overflow-hidden rounded-sm border border-edge">
+              <div className="flex overflow-hidden rounded-lg border border-edge">
                 {(['HAR-X', 'GBM'] as ShapModel[]).map((m) => (
                   <button
                     key={m}
                     onClick={() => setShapModel(m)}
                     className={`px-3 py-1 font-mono text-xs transition-colors ${
                       shapModel === m
-                        ? 'bg-ubs text-white'
+                        ? 'bg-accent font-medium text-page'
                         : 'bg-page text-muted hover:text-ink'
                     }`}
                   >
@@ -395,13 +394,13 @@ export default function Terminal() {
                     type="category"
                     dataKey="feature"
                     width={140}
-                    tick={{ fill: '#ECECEC', fontSize: 11, fontFamily: 'monospace' }}
+                    tick={{ fill: '#EEF1F5', fontSize: 11, fontFamily: 'monospace' }}
                     stroke={COLORS.grid}
                   />
                   <Tooltip
-                    cursor={{ fill: '#2A2D3055' }}
+                    cursor={{ fill: '#FFFFFF0D' }}
                     contentStyle={tooltipStyle}
-                    labelStyle={{ color: '#ECECEC' }}
+                    labelStyle={{ color: '#EEF1F5' }}
                     formatter={(value) =>
                       typeof value === 'number' ? value.toFixed(4) : '-'
                     }
@@ -411,7 +410,7 @@ export default function Terminal() {
                     {shapChartData.map((d) => (
                       <Cell
                         key={d.feature}
-                        fill={d.shap_value >= 0 ? COLORS.harx : COLORS.gbm}
+                        fill={d.shap_value >= 0 ? COLORS.harx : '#E3B05A'}
                       />
                     ))}
                   </Bar>
@@ -452,9 +451,9 @@ export default function Terminal() {
                   tickFormatter={(v: number) => v.toFixed(3)}
                 />
                 <Tooltip
-                  cursor={{ fill: '#2A2D3033' }}
+                  cursor={{ fill: '#FFFFFF0A' }}
                   contentStyle={tooltipStyle}
-                  labelStyle={{ color: '#ECECEC' }}
+                  labelStyle={{ color: '#EEF1F5' }}
                   formatter={(value) =>
                     typeof value === 'number' ? value.toFixed(4) : '-'
                   }

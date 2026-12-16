@@ -49,17 +49,17 @@ export default function Layout() {
   return (
     <div className="flex h-full flex-col">
       {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b-2 border-ubs bg-panel px-5">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-edge bg-panel/80 backdrop-blur px-5">
         <div className="flex items-baseline gap-3">
           <span className="text-lg font-bold tracking-tight">
-            <span className="text-ubs">Beyond</span> the Smile
+            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-ubs align-middle" />Beyond the Smile
           </span>
-          <span className="text-xs uppercase tracking-widest text-muted">
+          <span className="text-xs tracking-wide text-muted">
             UBS Fin AI Bootcamp
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2 font-mono text-xs text-muted">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-ubs" />
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
           USD/CNY–CNH FX VOLATILITY RESEARCH
         </div>
       </header>
@@ -73,10 +73,10 @@ export default function Layout() {
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 rounded-sm border-l-2 px-3 py-2 text-sm transition-colors ${
+                `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                   isActive
-                    ? 'border-ubs bg-page text-ink'
-                    : 'border-transparent text-muted hover:bg-page/60 hover:text-ink'
+                    ? 'bg-white/[0.07] text-ink'
+                    : 'text-muted hover:bg-white/[0.04] hover:text-ink'
                 }`
               }
             >

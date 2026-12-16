@@ -105,9 +105,9 @@ export default function Chat() {
               className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[80%] whitespace-pre-wrap rounded-sm border px-3.5 py-2.5 text-sm leading-relaxed ${
+                className={`max-w-[80%] whitespace-pre-wrap rounded-lg border px-3.5 py-2.5 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'border-ubs/40 bg-ubs/15 text-ink'
+                    ? 'border-accent/40 bg-accent/15 text-ink'
                     : 'border-edge bg-panel text-ink'
                 }`}
               >
@@ -127,13 +127,13 @@ export default function Chat() {
                   {toolStatus && (
                     <div className="text-xs text-muted italic">{toolStatus}</div>
                   )}
-                  <div className="whitespace-pre-wrap rounded-sm border border-edge bg-panel px-3.5 py-2.5 text-sm leading-relaxed text-ink">
+                  <div className="whitespace-pre-wrap rounded-2xl border border-edge bg-panel px-3.5 py-2.5 text-sm leading-relaxed text-ink">
                     {streamingContent}
                     <span className="ml-0.5 inline-block h-3.5 w-px animate-pulse bg-ink align-middle" />
                   </div>
                 </div>
               ) : (
-                <div className="rounded-sm border border-edge bg-panel px-3.5">
+                <div className="rounded-2xl border border-edge bg-panel px-3.5">
                   <Spinner label="Thinking…" />
                 </div>
               )}
@@ -142,7 +142,7 @@ export default function Chat() {
 
           {error && (
             <div className="flex justify-start">
-              <div className="max-w-[80%] rounded-sm border border-edge bg-page px-3.5 py-2.5 font-mono text-xs text-muted">
+              <div className="max-w-[80%] rounded-lg border border-edge bg-page px-3.5 py-2.5 font-mono text-xs text-muted">
                 <span className="mr-2 font-semibold text-ubs">ERR</span>
                 {error}
               </div>
@@ -161,12 +161,12 @@ export default function Chat() {
               if (e.key === 'Enter') send()
             }}
             placeholder="Message the research assistant…"
-            className="flex-1 rounded-sm border border-edge bg-page px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-ubs"
+            className="flex-1 rounded-lg border border-edge bg-page px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
           />
           <button
             onClick={send}
             disabled={pending || !input.trim()}
-            className="rounded-sm bg-ubs px-5 py-2.5 text-sm font-semibold text-white transition-opacity disabled:opacity-40"
+            className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-page active:scale-[0.98] transition-opacity disabled:opacity-40"
           >
             Send
           </button>
