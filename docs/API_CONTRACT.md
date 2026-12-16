@@ -46,7 +46,7 @@ Implementation: reuse the tool-calling loop from `finai/app/chat.py` (`run_chat_
 
 ## Frontend expectations
 - Dev server: Vite on :5173, proxy `/api` → `http://localhost:8000`.
-- Pages: Terminal (dashboard: factor picker, vol line chart realized/HAR-X/GBM, SHAP horizontal bar chart with model toggle + date picker, eval table), Risk Alerts (list + reader), Chat (persistent panel or page).
+- Pages: Assistant (home), Terminal (dashboard: factor picker, vol line chart realized/HAR-X/GBM, SHAP horizontal bar chart with model toggle + date picker, eval table), Risk Alerts (list + reader).
 - Theme: dark (#111315 bg, #1B1E21 panels), UBS red #E60000 accents, white text; top bar shows "Beyond the Smile" with subtitle "UBS Fin AI Bootcamp".
 
 ## v2 additions
@@ -85,6 +85,22 @@ Implementation: run the existing tool-hop loop non-streamed; stream only the fin
 - Chat page uses /api/chat/stream via fetch + ReadableStream (POST body, parse SSE frames manually).
 - Assistant bubble renders deltas incrementally; while tool events arrive show a muted "consulting data store…" status line above the bubble.
 - On error event render the detail in the existing error style. Keep POST /api/chat code as fallback if stream fails to open.
+
+## v5 additions (retrieval-grounded chat)
+
+### GET /api/chat/info
+`{"llm": true|false, "corpus": {"passages": 59, "news": 32, "alert": 16, "model": 6, "method": 5}}`. `llm` is whether `DEEPSEEK_API_KEY` is set.
+
+### POST /api/chat/stream (changes)
+Each turn starts with retrieval over news, risk alerts, model results and method notes (`finai/app/retrieval.py`). New events:
+- `event: mode` - `data: {"mode": "retrieval"}` first, when no language model answers the turn
+- `event: sources` - `data: {"passages": [{"ref": "S1", "id": "...", "kind": "news|alert|model|method", "title": "...", "date": "YYYY-MM-DD"|null, "text": "..."}]}`, sent when passages are retrieved and again when `search_documents` finds new ones. Answers cite them inline as `[S1]`.
+
+A missing key no longer produces an `error` event: the stream answers from retrieval alone (`mode`, `sources`, `delta`, `done`). If the model call fails before any text is written, the stream does the same. An `error` event is sent only if the failure happens after text has streamed.
+
+### Frontend v5
+- The Assistant (chat) page is the home page. Suggested questions, citation chips that scroll the Sources panel, "Fetched: ..." chips for tool calls.
+- Terminal and Risk alerts remain as supporting views. The Overview page is removed.
 
 ## v4 additions
 

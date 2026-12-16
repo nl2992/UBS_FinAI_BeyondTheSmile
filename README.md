@@ -10,9 +10,9 @@ UBS Fin AI Bootcamp project
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![React](https://img.shields.io/badge/react-19-61dafb)
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20%2B%20SSE-009688)
-![Tests](https://img.shields.io/badge/tests-42%20backend%20%2B%2019%20frontend-success)
+![Tests](https://img.shields.io/badge/tests-47%20backend%20%2B%2019%20frontend-success)
 
-<a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Demo of the Beyond the Smile terminal" width="900"></a>
+<a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Demo of the Beyond the Smile research assistant" width="900"></a>
 
 <sub>Click the animation for the full-quality <a href="docs/media/demo.mp4">MP4</a>.</sub>
 
@@ -24,11 +24,23 @@ UBS Fin AI Bootcamp project
 
 FX desks quote implied volatility as a surface: dozens of points across tenors, strikes and deltas. Most day-to-day analysis collapses that surface to a single at-the-money number, which throws away the skew, the curvature and the tails.
 
-Beyond the Smile keeps the whole surface. It compresses USD/CNY and USD/CNH implied vols into a handful of factors (level, skew, curvature, tails), forecasts how volatile each factor will be tomorrow, and explains every forecast in terms of the macro variables that pushed it up or down. An analyst can then ask a plain-English question and get an answer backed by the numbers.
+Beyond the Smile keeps the whole surface. It compresses USD/CNY and USD/CNH implied vols into a handful of factors (level, skew, curvature, tails), forecasts how volatile each factor will be tomorrow, and explains every forecast in terms of the macro variables that pushed it up or down. The centrepiece is a research assistant: an analyst asks a plain-English question and gets an answer that cites the news, risk alerts and model results it came from. The dashboards are there to check the work.
 
 > "What drove CNH ATM vol on 2025-12-16?"
 
-For that date the terminal reports realized RV of 0.488 against a HAR-X forecast of 0.538. Prior-week volatility is the largest SHAP driver (+1.08), and the GBM view also picks up China onshore repo-rate changes and CSI 300 moves. Every figure comes from the model store through a tool call, so the language model has no way to invent a number.
+For that date the terminal reports realized RV of 0.488 against a HAR-X forecast of 0.538. Prior-week volatility is the largest SHAP driver (+1.08), and the GBM view also picks up China onshore repo-rate changes and CSI 300 moves. Every figure comes from the model store through a tool call, and every qualitative claim cites a retrieved passage, so the language model has no way to invent a number.
+
+## Ask the data
+
+<img src="docs/screenshots/assistant.png" alt="The research assistant answering a question about 2025-12-16, with numbered sources beside it" width="900">
+
+Each question goes through retrieval before the model sees it:
+
+1. **Retrieve.** A BM25 index over 59 passages finds the ones that matter: the cleaned news articles, the generated risk alerts, per-factor out-of-sample results from the model store and short method notes. A date in the question boosts that day's alert.
+2. **Ground.** The top passages are numbered S1, S2, and so on, and handed to the model with an instruction to cite them. The model can search again, or call typed tools for exact forecasts, SHAP drivers, sentiment and alert text.
+3. **Cite.** Answers carry numbered citations. Click one and the Sources panel jumps to the passage behind it.
+
+Without a `DEEPSEEK_API_KEY`, the assistant runs in retrieval mode: the same index, the same sources panel and the model snapshot for any date in the question, but a list of evidence rather than a written answer. The demo above runs in that mode. If the model call fails, the reply falls back to retrieval mode instead of an error.
 
 ## How it works
 
@@ -37,9 +49,11 @@ flowchart LR
     A[("datasets/FINAL_Data.csv<br/>5,929 days × 145 columns")] --> B["finai/pipeline<br/>PCA → AR(1) → HAR-X · GBM<br/>SHAP · FinBERT"]
     B --> C[("finai/store<br/>parquet")]
     C --> D["backend/<br/>FastAPI · REST + SSE chat"]
-    D --> E["frontend/<br/>React terminal"]
-    D -.tool calls.-> F["DeepSeek LLM"]
-    F -.grounded answers.-> D
+    D --> E["frontend/<br/>assistant · dashboards"]
+    G[("news · risk alerts<br/>model results · notes")] --> R["BM25 retrieval"]
+    R --> D
+    D -.passages + tool calls.-> F["DeepSeek LLM"]
+    F -.cited answers.-> D
     D --> H["Open WebUI<br/>via /v1"]
 ```
 
@@ -47,7 +61,7 @@ flowchart LR
 2. **Forecasts.** Each factor's realized volatility is forecast one day ahead with a HAR-X regression (daily, weekly and monthly RV plus about 40 macro drivers) and a LightGBM model. Both are refit on a rolling window with no look-ahead. GARCH(1,1), MIDAS-GARCH and simple baselines are the benchmarks.
 3. **Attribution.** SHAP values are computed on every refit window, so each forecast comes with a signed contribution per driver.
 4. **News.** FinBERT scores curated CNY/CNH news, and an LLM writes UBS-style daily risk alerts strictly from the structured model output.
-5. **Interface.** A React terminal, a streaming chat that calls typed tools against the store, and an OpenAI-compatible endpoint for other clients.
+5. **Interface.** A streaming research assistant with citations, supporting dashboards, and an OpenAI-compatible endpoint for other clients.
 
 The in-sample/out-of-sample split is at 2019-12-31. PCA loadings, AR(1) de-meaning, scaling constants and every rolling fit use only information available at forecast time.
 
@@ -79,16 +93,15 @@ The two models agree on the main story for 2025-12-16: prior-week volatility pus
 
 Monthly mean SHAP contributions of the top macro drivers, with the rest grouped as "Other". China onshore repo-rate changes and regional FX returns (SGD, KRW) are among the largest contributors.
 
-## The terminal
+## The dashboards
 
 <img src="docs/screenshots/terminal.png" alt="Terminal page with forecast chart, league table, SHAP drivers and attribution" width="900">
 
 | Page | What you get |
 |---|---|
-| Overview | Methodology walk-through and live out-of-sample metrics |
+| Assistant | The home page: cited answers, a sources panel, suggested questions and the tool calls behind each reply |
 | Terminal | Realized vs HAR-X vs GBM volatility, the OOS league table, per-date SHAP drivers, monthly attribution and a PDF tear-sheet export |
-| Risk Alerts | FinBERT sentiment strip and generated daily reports |
-| Chat | Streaming Q&A that shows each tool call as it consults the store |
+| Risk alerts | FinBERT sentiment strip and generated daily reports |
 
 <img src="docs/screenshots/alerts.png" alt="Risk Alerts page with a generated daily report" width="900">
 
@@ -119,7 +132,7 @@ The backend image builds the model store at image build time, so containers star
 
 ## Engineering
 
-- 61 automated tests: 42 backend (every endpoint, SSE frames, streaming generators) and 19 frontend (SSE chunk-boundary parsing, typed error contract). GitHub Actions runs them on every push, after rebuilding the model store from raw data.
+- 66 automated tests: 47 backend (every endpoint, SSE frames, retrieval, streaming generators, model-failure fallback) and 19 frontend (SSE chunk-boundary parsing, typed error contract). GitHub Actions runs them on every push, after rebuilding the model store from raw data.
 - [docs/API_CONTRACT.md](docs/API_CONTRACT.md) is the reference that the backend and frontend both build against.
 - CI dependencies are pinned ([requirements-ci.txt](requirements-ci.txt)), the runtime is containerized, and the pipeline is deterministic (`python -m finai.pipeline.run_pipeline`).
 
@@ -127,7 +140,7 @@ The backend image builds the model store at image build time, so containers star
 
 ```
 finai/pipeline/   ingestion, PCA factors, vol models, SHAP, sentiment, alerts, CLI
-finai/app/        data access and the chat tool layer
+finai/app/        data access, retrieval and the chat tool layer
 finai/store/      parquet output store (rebuilt by the pipeline, gitignored)
 backend/          FastAPI service: REST, SSE chat, /v1 OpenAI facade, PDF tear sheets
 frontend/         React terminal (Vite, TypeScript, Tailwind, recharts)
@@ -144,7 +157,8 @@ docker/           backend Dockerfile
 - Surface blocks: ATM (level, 2 PCs), 25Δ risk reversal (skew), 25Δ butterfly (curvature) and 10Δ RR/BF (tails), per market. ATM is log-differenced and the wings are level-differenced.
 - HAR-X forecasts log RV(t+1) from daily, weekly and monthly RV terms plus about 40 macro drivers (repo rates, yields, DXY, VIX, equity and FX proxies). It is refit every 21 days on a 1,260-day window.
 - SHAP uses one explainer per refit window, so attribution always reflects the coefficients used for that forecast. Results are stored in long format for the API and chat tools.
-- Both the alert generator and the chat assistant run under "write only from this data" prompts, and the chat is also forced through typed tool calls.
+- Both the alert generator and the chat assistant run under "write only from this data" prompts. The assistant also has to cite retrieved passages, and exact figures come only through typed tool calls.
+- Retrieval is lexical (BM25) over a small corpus. That keeps it dependency-free and easy to inspect, and it is the first thing to swap for embeddings if the corpus grows.
 
 ---
 

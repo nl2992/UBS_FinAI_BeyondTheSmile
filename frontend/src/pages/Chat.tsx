@@ -1,177 +1,286 @@
 import { useEffect, useRef, useState } from 'react'
-import { ApiError, postChat, streamChat, type ChatMessage } from '../api'
+import {
+  ApiError,
+  getChatInfo,
+  postChat,
+  streamChat,
+  type ChatInfo,
+  type ChatMessage,
+  type Passage,
+} from '../api'
+import Answer from '../components/Answer'
 import { Spinner } from '../components/ui'
 
+interface UiMessage extends ChatMessage {
+  sources?: Passage[]
+  tools?: string[]
+}
+
+const SUGGESTIONS = [
+  'What drove CNH ATM volatility on 2025-12-16?',
+  'Summarise the 2025-12-22 risk alert',
+  'What did the PBOC fixing signal in late October?',
+  'Why does HAR-X have a worse daily QLIKE than GARCH?',
+  'How do the HAR-X and GBM forecasts differ?',
+  'What does SHAP attribution tell us?',
+]
+
+const TOOL_LABEL: Record<string, string> = {
+  get_forecast: 'Forecast',
+  get_shap_drivers: 'SHAP drivers',
+  get_sentiment: 'Sentiment',
+  get_alert_text: 'Risk alert',
+  search_documents: 'Document search',
+}
+
+const KIND_LABEL: Record<Passage['kind'], string> = {
+  news: 'News',
+  alert: 'Risk alert',
+  model: 'Model results',
+  method: 'Method',
+}
+
+function SourceCard({ p, active }: { p: Passage; active: boolean }) {
+  return (
+    <article
+      id={`src-${p.ref}`}
+      className={`rounded-xl border p-3 transition-colors ${
+        active ? 'border-accent/60 bg-white/[0.06]' : 'border-edge bg-panel'
+      }`}
+    >
+      <header className="mb-1.5 flex items-center gap-2 text-xs">
+        <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[10px] font-semibold text-ink">
+          {p.ref.slice(1)}
+        </span>
+        <span className="font-medium text-ink">{KIND_LABEL[p.kind]}</span>
+        {p.date && <span className="text-muted">{p.date}</span>}
+      </header>
+      <p className="mb-1 text-xs font-medium text-ink/90">{p.title}</p>
+      <p className="line-clamp-5 text-xs leading-relaxed text-muted">{p.text}</p>
+    </article>
+  )
+}
+
 export default function Chat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [messages, setMessages] = useState<UiMessage[]>([])
   const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  // Streaming state
-  const [streamingContent, setStreamingContent] = useState<string | null>(null)
-  const [toolStatus, setToolStatus] = useState<string | null>(null)
+  const [info, setInfo] = useState<ChatInfo | null>(null)
+  const [live, setLive] = useState<UiMessage | null>(null)
+  const [activeRef, setActiveRef] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight })
-  }, [messages, pending, streamingContent, toolStatus])
+    getChatInfo()
+      .then(setInfo)
+      .catch(() => setInfo(null))
+  }, [])
 
-  async function send() {
-    const content = input.trim()
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages, live])
+
+  // The sources panel follows the newest answer.
+  const latest = live ?? [...messages].reverse().find((m) => m.role === 'assistant') ?? null
+  const sources = latest?.sources ?? []
+
+  function cite(ref: string) {
+    setActiveRef(ref)
+    document.getElementById(`src-${ref}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
+
+  async function send(text?: string) {
+    const content = (text ?? input).trim()
     if (!content || pending) return
-    const next: ChatMessage[] = [...messages, { role: 'user', content }]
+    const next: UiMessage[] = [...messages, { role: 'user', content }]
     setMessages(next)
     setInput('')
     setPending(true)
     setError('')
-    setStreamingContent('')
-    setToolStatus(null)
+    setActiveRef(null)
 
-    // Attempt streaming path first
-    let streamSucceeded = false
+    const draft: UiMessage = { role: 'assistant', content: '', sources: [], tools: [] }
+    setLive(draft)
+    const wire: ChatMessage[] = next.map(({ role, content: c }) => ({ role, content: c }))
+
+    let streamed = false
     try {
-      let accumulated = ''
-      await streamChat(next, {
-        onTool: (name) => {
-          setToolStatus(`consulting data store… (${name})`)
+      await streamChat(wire, {
+        onSources: (ps) => {
+          draft.sources = [...(draft.sources ?? []), ...ps]
+          setLive({ ...draft })
         },
-        onDelta: (text) => {
-          setToolStatus(null)
-          accumulated += text
-          setStreamingContent(accumulated)
+        onTool: (name) => {
+          draft.tools = [...(draft.tools ?? []), name]
+          setLive({ ...draft })
+        },
+        onDelta: (t) => {
+          draft.content += t
+          setLive({ ...draft })
         },
         onDone: () => {
-          // Commit the streamed bubble to messages
-          setMessages([...next, { role: 'assistant', content: accumulated }])
-          setStreamingContent(null)
-          setToolStatus(null)
+          setMessages([...next, { ...draft }])
+          setLive(null)
         },
         onError: (detail) => {
-          setStreamingContent(null)
-          setToolStatus(null)
-          if (detail === 'DEEPSEEK_API_KEY not configured') {
-            setError('Chat backend not configured - set DEEPSEEK_API_KEY')
-          } else {
-            setError(detail)
-          }
+          setLive(null)
+          setError(detail)
         },
       })
-      streamSucceeded = true
+      streamed = true
     } catch {
-      // Streaming unavailable - fall back to non-streaming path
-      setStreamingContent(null)
-      setToolStatus(null)
+      setLive(null)
     }
 
-    if (!streamSucceeded) {
-      // Fallback: existing non-streaming sendChat
+    if (!streamed) {
       try {
-        const reply = await postChat(next)
+        const reply = await postChat(wire)
         setMessages([...next, { role: 'assistant', content: reply }])
       } catch (e) {
-        if (e instanceof ApiError && e.status === 503) {
-          setError('Chat backend not configured - set DEEPSEEK_API_KEY')
-        } else {
-          setError(e instanceof Error ? e.message : String(e))
-        }
+        setError(
+          e instanceof ApiError && e.status === 503
+            ? 'The language model is not configured. Set DEEPSEEK_API_KEY.'
+            : e instanceof Error
+              ? e.message
+              : String(e),
+        )
       }
     }
-
     setPending(false)
   }
 
-  // The assistant bubble currently being streamed
-  const isStreaming = streamingContent !== null
+  const empty = messages.length === 0 && !live
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Message list */}
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-5">
-        {messages.length === 0 && !pending && (
-          <div className="mt-16 text-center">
-            <div className="text-sm text-muted">
-              Ask about USD/CNY–CNH volatility, model forecasts, SHAP drivers or
-              risk alerts.
-            </div>
-            <div className="mt-2 font-mono text-xs text-muted">
-              e.g. &quot;What drove CNH ATM vol on 2025-12-16?&quot;
-            </div>
-          </div>
-        )}
-        <div className="mx-auto max-w-3xl space-y-3">
-          {messages.map((m, i) => (
-            <div
-              key={i}
-              className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-[80%] whitespace-pre-wrap rounded-lg border px-3.5 py-2.5 text-sm leading-relaxed ${
-                  m.role === 'user'
-                    ? 'border-accent/40 bg-accent/15 text-ink'
-                    : 'border-edge bg-panel text-ink'
-                }`}
-              >
-                {m.content}
-              </div>
-            </div>
-          ))}
-
-          {/* Live streaming bubble */}
-          {pending && (
-            <div className="flex justify-start">
-              {toolStatus && !isStreaming && (
-                <div className="mb-1 text-xs text-muted italic">{toolStatus}</div>
-              )}
-              {isStreaming ? (
-                <div className="flex max-w-[80%] flex-col gap-1">
-                  {toolStatus && (
-                    <div className="text-xs text-muted italic">{toolStatus}</div>
+    <div className="flex h-full">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+          {empty && (
+            <div className="mx-auto mt-10 max-w-3xl">
+              <h1 className="text-3xl font-semibold tracking-tight">
+                Ask about CNY and CNH volatility
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+                Answers are grounded in the news articles, the daily risk alerts, the
+                out-of-sample model results and the method notes, and cite the passages they
+                use. Exact figures come from the model store.
+              </p>
+              {info && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <span className="rounded-full border border-edge px-2.5 py-1">
+                    {info.corpus.passages} passages indexed
+                  </span>
+                  <span className="rounded-full border border-edge px-2.5 py-1">
+                    {info.corpus.news ?? 0} news · {info.corpus.alert ?? 0} alerts ·{' '}
+                    {info.corpus.model ?? 0} model results
+                  </span>
+                  {!info.llm && (
+                    <span
+                      className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-accent-ink"
+                      title="Set DEEPSEEK_API_KEY to have answers written by the language model."
+                    >
+                      Retrieval mode: no language-model key
+                    </span>
                   )}
-                  <div className="whitespace-pre-wrap rounded-2xl border border-edge bg-panel px-3.5 py-2.5 text-sm leading-relaxed text-ink">
-                    {streamingContent}
-                    <span className="ml-0.5 inline-block h-3.5 w-px animate-pulse bg-ink align-middle" />
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-edge bg-panel px-3.5">
-                  <Spinner label="Thinking…" />
                 </div>
               )}
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {SUGGESTIONS.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => send(s)}
+                    className="rounded-2xl border border-edge bg-panel px-4 py-3.5 text-left text-sm leading-snug text-ink transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-white/[0.04]"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
-          {error && (
-            <div className="flex justify-start">
-              <div className="max-w-[80%] rounded-lg border border-edge bg-page px-3.5 py-2.5 font-mono text-xs text-muted">
-                <span className="mr-2 font-semibold text-ubs">ERR</span>
+          <div className="mx-auto max-w-3xl space-y-5">
+            {[...messages, ...(live ? [live] : [])].map((m, i) => (
+              <div key={i} className={m.role === 'user' ? 'flex justify-end' : ''}>
+                {m.role === 'user' ? (
+                  <div className="max-w-[80%] rounded-2xl bg-accent px-4 py-2.5 text-sm leading-relaxed text-white">
+                    {m.content}
+                  </div>
+                ) : (
+                  <div className="max-w-full text-sm leading-relaxed text-ink">
+                    {(m.tools?.length ?? 0) > 0 && (
+                      <div className="mb-2 flex flex-wrap gap-1.5">
+                        {m.tools!.map((t, j) => (
+                          <span
+                            key={j}
+                            className="rounded-full border border-edge px-2 py-0.5 text-[11px] text-muted"
+                          >
+                            Fetched: {TOOL_LABEL[t] ?? t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {m.content ? (
+                      <Answer text={m.content} onCite={cite} active={activeRef} />
+                    ) : (
+                      <Spinner label="Searching the documents…" />
+                    )}
+                    {m === live && m.content && (
+                      <span className="ml-0.5 inline-block h-3.5 w-px animate-pulse bg-ink align-middle" />
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {error && (
+              <div className="rounded-xl border border-edge bg-panel px-3.5 py-2.5 text-xs text-muted">
+                <span className="mr-2 font-semibold text-ubs">Error</span>
                 {error}
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        </div>
+
+        <div className="shrink-0 px-6 pb-5 pt-2">
+          <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-edge bg-panel py-1.5 pl-5 pr-1.5 focus-within:border-accent/60">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') send()
+              }}
+              placeholder="Ask about forecasts, drivers, news or alerts…"
+              className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted focus-visible:outline-none"
+              aria-label="Message"
+            />
+            <button
+              onClick={() => send()}
+              disabled={pending || !input.trim()}
+              className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-40"
+            >
+              Ask
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Input pinned to bottom */}
-      <div className="shrink-0 border-t border-edge bg-panel p-4">
-        <div className="mx-auto flex max-w-3xl gap-2">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') send()
-            }}
-            placeholder="Message the research assistant…"
-            className="flex-1 rounded-lg border border-edge bg-page px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
-          />
-          <button
-            onClick={send}
-            disabled={pending || !input.trim()}
-            className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white active:scale-[0.98] transition-opacity disabled:opacity-40"
-          >
-            Send
-          </button>
+      {/* Sources panel */}
+      <aside className="hidden w-80 shrink-0 flex-col border-l border-edge bg-panel/40 lg:flex">
+        <h2 className="px-4 py-3.5 text-xs font-medium text-muted">
+          Sources{sources.length > 0 ? ` (${sources.length})` : ''}
+        </h2>
+        <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 pb-4">
+          {sources.length === 0 ? (
+            <p className="px-1 text-xs leading-relaxed text-muted">
+              The passages behind each answer appear here. Click a numbered citation to jump to
+              its source.
+            </p>
+          ) : (
+            sources.map((p) => <SourceCard key={p.ref} p={p} active={activeRef === p.ref} />)
+          )}
         </div>
-      </div>
+      </aside>
     </div>
   )
 }
