@@ -325,37 +325,71 @@ class TestChat:
 # ===========================================================================
 
 class TestChatStream:
-    def test_error_event_when_no_api_key(
-        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def _frames(self, client: TestClient, monkeypatch: pytest.MonkeyPatch, text: str):
         monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
         r = client.post(
             "/api/chat/stream",
-            json={"messages": [{"role": "user", "content": "hello"}]},
+            json={"messages": [{"role": "user", "content": text}]},
         )
         assert r.status_code == 200
         assert "text/event-stream" in r.headers.get("content-type", "")
-        body = r.content
-        body_str = body.decode()
-        assert "event: error" in body_str, f"body did not contain 'event: error': {body_str!r}"
-        assert "DEEPSEEK_API_KEY not configured" in body_str, (
-            f"error detail not found in: {body_str!r}"
-        )
+        return _sse_frames(r.content)
 
-    def test_error_frame_parses(
+    def test_retrieval_mode_without_api_key(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        frames = self._frames(client, monkeypatch, "What did the PBOC fixing signal?")
+        events = [f.get("event") for f in frames]
+        assert events[0] == "mode"
+        assert json.loads(frames[0]["data"])["mode"] == "retrieval"
+        assert "sources" in events
+        assert "delta" in events
+        assert events[-1] == "done"
+        assert "error" not in events
+
+    def test_sources_are_numbered_passages(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        frames = self._frames(client, monkeypatch, "What did the PBOC fixing signal?")
+        src = next(f for f in frames if f.get("event") == "sources")
+        passages = json.loads(src["data"])["passages"]
+        assert passages
+        assert passages[0]["ref"] == "S1"
+        assert {"kind", "title", "text", "date"} <= passages[0].keys()
+
+    def test_date_question_includes_model_snapshot(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        frames = self._frames(client, monkeypatch, "What drove CNH ATM vol on 2025-12-16?")
+        text = "".join(
+            json.loads(f["data"])["text"] for f in frames if f.get("event") == "delta"
+        )
+        assert "Model snapshot" in text
+        assert "HAR-X forecast" in text
+
+
+class TestChatInfo:
+    def test_reports_corpus_and_llm_flag(
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-        r = client.post(
-            "/api/chat/stream",
-            json={"messages": [{"role": "user", "content": "hello"}]},
-        )
-        frames = _sse_frames(r.content)
-        assert len(frames) >= 1
-        error_frames = [f for f in frames if f.get("event") == "error"]
-        assert error_frames, f"no 'error' event found in frames: {frames}"
-        detail = json.loads(error_frames[0]["data"])["detail"]
-        assert detail == "DEEPSEEK_API_KEY not configured"
+        data = client.get("/api/chat/info").json()
+        assert data["llm"] is False
+        assert data["corpus"]["passages"] > 0
+        assert data["corpus"]["news"] > 0
+
+
+class TestRetrieval:
+    def test_date_in_query_boosts_that_days_alert(self) -> None:
+        from finai.app.retrieval import search
+
+        top = search("risk alert for 2025-10-27", 3)
+        assert any(p.date == "2025-10-27" and p.kind == "alert" for p in top)
+
+    def test_method_question_finds_method_note(self) -> None:
+        from finai.app.retrieval import search
+
+        assert any(p.kind == "method" for p in search("what does SHAP attribution mean", 3))
 
 
 # ===========================================================================
@@ -420,7 +454,7 @@ class TestChatGeneratorUnit:
                 run_chat_turn_stream(history=[], user_message="What was vol on 2020-01-01?")
             )
 
-        kinds = [e[0] for e in events]
+        kinds = [e[0] for e in events if e[0] != "sources"]
         assert kinds[0] == "tool", f"first event should be 'tool', got {kinds[0]!r}"
         assert kinds[-1] == "done", f"last event should be 'done', got {kinds[-1]!r}"
         assert "delta" in kinds, "no 'delta' event found"
@@ -435,6 +469,9 @@ class TestChatGeneratorUnit:
         assert self._STUB_TEXT in combined_text, (
             f"stub text not found in deltas: {combined_text!r}"
         )
+
+        # retrieval ran first and the sources were numbered
+        assert events[0][0] == "sources" and events[0][1][0]["ref"] == "S1"
 
         # done is (done, None)
         assert events[-1] == ("done", None)
@@ -616,3 +653,23 @@ class TestOpenAICompat:
         )
         assert "0.538" in body, f"stub text not found in stream body: {body[:500]!r}"
         assert "data: [DONE]" in body, f"[DONE] sentinel not found in: {body[:500]!r}"
+
+
+class TestChatModelFailure:
+    def test_falls_back_to_retrieval_when_model_call_fails(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("DEEPSEEK_API_KEY", "invalid")
+        boom = MagicMock()
+        boom.chat.completions.create.side_effect = RuntimeError("401 bad key")
+        with patch("finai.app.chat.get_client", return_value=boom):
+            r = client.post(
+                "/api/chat/stream",
+                json={"messages": [{"role": "user", "content": "What did the PBOC fixing signal?"}]},
+            )
+        frames = _sse_frames(r.content)
+        events = [f.get("event") for f in frames]
+        assert "error" not in events
+        assert events.count("sources") == 1
+        assert events[-1] == "done"
+        assert "401" not in r.content.decode()

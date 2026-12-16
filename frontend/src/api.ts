@@ -84,6 +84,21 @@ export interface ChatMessage {
   content: string
 }
 
+export interface Passage {
+  /** Per-answer citation label, S1, S2, ... */
+  ref: string
+  id: string
+  kind: 'news' | 'alert' | 'model' | 'method'
+  title: string
+  date: string | null
+  text: string
+}
+
+export interface ChatInfo {
+  llm: boolean
+  corpus: { passages: number; news?: number; alert?: number; model?: number; method?: number }
+}
+
 export class ApiError extends Error {
   status: number
   detail: string
@@ -199,6 +214,10 @@ export interface StreamChatCallbacks {
   onDone: () => void
   /** Called when an error event is received from the server. */
   onError: (detail: string) => void
+  /** Called with newly retrieved passages the answer may cite. */
+  onSources?: (passages: Passage[]) => void
+  /** Called once if the server answers from retrieval alone (no language model). */
+  onMode?: (mode: string) => void
 }
 
 /**
@@ -255,6 +274,10 @@ export function parseSSEChunks(
         callbacks.onDelta(typeof payload.text === 'string' ? payload.text : '')
       } else if (eventName === 'done') {
         callbacks.onDone()
+      } else if (eventName === 'sources') {
+        callbacks.onSources?.(Array.isArray(payload.passages) ? (payload.passages as Passage[]) : [])
+      } else if (eventName === 'mode') {
+        callbacks.onMode?.(typeof payload.mode === 'string' ? payload.mode : '')
       } else if (eventName === 'error') {
         callbacks.onError(typeof payload.detail === 'string' ? payload.detail : 'Unknown error')
       }
@@ -294,4 +317,8 @@ export async function streamChat(
     const chunk = decoder.decode(value, { stream: true })
     buffer = parseSSEChunks([chunk], callbacks, buffer)
   }
+}
+
+export function getChatInfo(): Promise<ChatInfo> {
+  return request<ChatInfo>('/api/chat/info')
 }

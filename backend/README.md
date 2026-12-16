@@ -17,4 +17,5 @@ Interactive docs at http://localhost:8000/docs.
 - `finai/store/*.parquet` must exist. Create them first with
   `python -m finai.pipeline.run_pipeline`.
 - `DEEPSEEK_API_KEY` in the environment (or a `.env` at repo root) for
-  `POST /api/chat`; every other endpoint works without it (chat returns 503).
+  written chat answers. Without it the stream endpoint answers from retrieval alone
+  and `POST /api/chat` returns 503; every other endpoint works.

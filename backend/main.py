@@ -29,6 +29,10 @@ load_dotenv()
 # App setup
 # ---------------------------------------------------------------------------
 
+import logging  # noqa: E402
+
+logger = logging.getLogger("backend")
+
 app = FastAPI(title="Beyond the Smile - UBS Fin AI Bootcamp API")
 
 # Mount the OpenAI-compatible router (paths /v1/..., no /api prefix)
@@ -460,32 +464,67 @@ def _sse_frame(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {_json.dumps(data)}\n\n"
 
 
+@app.get("/api/chat/info")
+def chat_info() -> dict:
+    """What the chat is grounded on, and whether a language model is configured."""
+    from finai.app.retrieval import corpus_summary  # noqa: PLC0415
+
+    return {"llm": bool(os.environ.get("DEEPSEEK_API_KEY")), "corpus": corpus_summary()}
+
+
 @app.post("/api/chat/stream")
 def chat_stream(body: ChatRequest) -> StreamingResponse:
-    """Stream assistant replies as Server-Sent Events (text/event-stream)."""
+    """Stream assistant replies as Server-Sent Events (text/event-stream).
+
+    With no DEEPSEEK_API_KEY the same retrieval runs on its own: the stream opens
+    with a `mode` event and the reply lists the retrieved evidence.
+    """
 
     def generate():
-        # Missing API key → single error event, no raise before streaming starts
-        if not os.environ.get("DEEPSEEK_API_KEY"):
-            yield _sse_frame("error", {"detail": "DEEPSEEK_API_KEY not configured"})
-            return
-
-        from finai.app.chat import run_chat_turn_stream  # noqa: PLC0415
+        from finai.app import chat as chat_mod  # noqa: PLC0415
 
         history = [{"role": m.role, "content": m.content} for m in body.messages[:-1]]
         user_message = body.messages[-1].content if body.messages else ""
+        offline = not os.environ.get("DEEPSEEK_API_KEY")
+        state = {"sources": False, "delta": False}
 
-        try:
-            for kind, payload in run_chat_turn_stream(history=history, user_message=user_message):
-                if kind == "tool":
+        def frames(turn):
+            for kind, payload in turn:
+                if kind == "mode":
+                    yield _sse_frame("mode", {"mode": payload})
+                elif kind == "sources":
+                    state["sources"] = True
+                    yield _sse_frame("sources", {"passages": payload})
+                elif kind == "tool":
                     yield _sse_frame("tool", {"name": payload, "status": "called"})
                 elif kind == "delta":
+                    state["delta"] = True
                     yield _sse_frame("delta", {"text": payload})
                 elif kind == "done":
                     yield _sse_frame("done", {})
-        except RuntimeError as exc:
-            yield _sse_frame("error", {"detail": "DEEPSEEK_API_KEY not configured"})
-        except Exception as exc:
-            yield _sse_frame("error", {"detail": str(exc)})
+
+        def retrieval_only():
+            for frame in frames(chat_mod.run_offline_turn_stream(history=history, user_message=user_message)):
+                # The failed model turn may already have sent the same sources.
+                if state.get("replayed") and frame.startswith("event: sources"):
+                    continue
+                yield frame
+
+        if offline:
+            yield from retrieval_only()
+            return
+
+        try:
+            yield from frames(
+                chat_mod.run_chat_turn_stream(history=history, user_message=user_message)
+            )
+        except Exception:
+            logger.exception("chat model call failed")
+            if state["delta"]:
+                yield _sse_frame("error", {"detail": "The language model request failed."})
+            else:
+                # Nothing was written yet: answer from retrieval alone instead of failing.
+                state["replayed"] = state["sources"]
+                yield from retrieval_only()
 
     return StreamingResponse(generate(), media_type="text/event-stream")
