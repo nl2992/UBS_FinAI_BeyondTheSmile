@@ -166,7 +166,7 @@ export default function Chat() {
           <button
             onClick={send}
             disabled={pending || !input.trim()}
-            className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-page active:scale-[0.98] transition-opacity disabled:opacity-40"
+            className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white active:scale-[0.98] transition-opacity disabled:opacity-40"
           >
             Send
           </button>

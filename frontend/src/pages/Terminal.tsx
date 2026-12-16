@@ -30,22 +30,22 @@ import {
 import { EmptyNote, ErrorNote, Panel, Spinner, selectClass } from '../components/ui'
 
 const COLORS = {
-  realized: '#EEF1F5',
-  harx: '#5B9BFF',
-  gbm: '#4FD1B0',
-  grid: '#262B32',
-  muted: '#8E97A3',
+  realized: '#F5F3F1',
+  harx: '#FF3B3B',
+  gbm: '#B9B6B1',
+  grid: '#2B2928',
+  muted: '#9D9A95',
 }
 
 // Attribution panel: one hue per driver slot, "Other" in neutral grey.
 const ATTRIB_PALETTE = [
-  '#5B9BFF',
-  '#4FD1B0',
-  '#E3B05A',
-  '#A78BFA',
-  '#F29BB5',
-  '#7DD3FC',
-  '#3A414A', // "Other"
+  '#E60000',
+  '#FF8A8A',
+  '#D8D5D0',
+  '#9A9792',
+  '#F2C4C4',
+  '#77746F',
+  '#4A4745', // "Other"
 ]
 
 function attribColor(index: number, total: number): string {
@@ -59,8 +59,8 @@ function fmt(v: number | null | undefined): string {
 }
 
 const tooltipStyle = {
-  backgroundColor: '#1A1E23',
-  border: '1px solid #2F353D',
+  backgroundColor: '#1B1A19',
+  border: '1px solid #34312F',
   borderRadius: 10,
   fontSize: 12,
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -223,7 +223,7 @@ export default function Terminal() {
           <a
             href={`/api/tearsheet?factor=${encodeURIComponent(factor)}&model=${encodeURIComponent(shapModel)}`}
             download
-            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
+            className="rounded-full bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent-ink ring-1 ring-inset ring-accent/30 transition hover:bg-accent/20 active:scale-[0.98]"
           >
             Export tear sheet (PDF)
           </a>
@@ -257,7 +257,7 @@ export default function Terminal() {
                 />
                 <Tooltip
                   contentStyle={tooltipStyle}
-                  labelStyle={{ color: '#EEF1F5' }}
+                  labelStyle={{ color: '#F5F3F1' }}
                   formatter={(value) =>
                     typeof value === 'number' ? value.toFixed(4) : '-'
                   }
@@ -345,7 +345,7 @@ export default function Terminal() {
                     onClick={() => setShapModel(m)}
                     className={`px-3 py-1 font-mono text-xs transition-colors ${
                       shapModel === m
-                        ? 'bg-accent font-medium text-page'
+                        ? 'bg-accent font-medium text-white'
                         : 'bg-page text-muted hover:text-ink'
                     }`}
                   >
@@ -394,13 +394,13 @@ export default function Terminal() {
                     type="category"
                     dataKey="feature"
                     width={140}
-                    tick={{ fill: '#EEF1F5', fontSize: 11, fontFamily: 'monospace' }}
+                    tick={{ fill: '#F5F3F1', fontSize: 11, fontFamily: 'monospace' }}
                     stroke={COLORS.grid}
                   />
                   <Tooltip
                     cursor={{ fill: '#FFFFFF0D' }}
                     contentStyle={tooltipStyle}
-                    labelStyle={{ color: '#EEF1F5' }}
+                    labelStyle={{ color: '#F5F3F1' }}
                     formatter={(value) =>
                       typeof value === 'number' ? value.toFixed(4) : '-'
                     }
@@ -410,7 +410,7 @@ export default function Terminal() {
                     {shapChartData.map((d) => (
                       <Cell
                         key={d.feature}
-                        fill={d.shap_value >= 0 ? COLORS.harx : '#E3B05A'}
+                        fill={d.shap_value >= 0 ? COLORS.harx : '#8A8782'}
                       />
                     ))}
                   </Bar>
@@ -453,7 +453,7 @@ export default function Terminal() {
                 <Tooltip
                   cursor={{ fill: '#FFFFFF0A' }}
                   contentStyle={tooltipStyle}
-                  labelStyle={{ color: '#EEF1F5' }}
+                  labelStyle={{ color: '#F5F3F1' }}
                   formatter={(value) =>
                     typeof value === 'number' ? value.toFixed(4) : '-'
                   }
