@@ -1,4 +1,4 @@
-# Beyond the Smile — backend image
+# Beyond the Smile: backend image
 # python:3.11-slim keeps the image small; libgomp1 is required by LightGBM.
 FROM python:3.11-slim
 
@@ -10,9 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Install the runtime-only Python dependencies.
-# torch, transformers, streamlit, matplotlib, plotly are excluded:
+# torch and transformers are excluded:
 #   - sentiment (FinBERT/torch) is lazy-imported and not needed to serve the API.
-#   - streamlit/matplotlib/plotly are research/UI tools not used by the backend.
 RUN pip install --no-cache-dir \
     pandas \
     numpy \
@@ -34,8 +33,8 @@ RUN pip install --no-cache-dir \
 # Copy application source
 COPY finai/ finai/
 COPY backend/ backend/
-COPY FINAL_Data.csv .
-COPY "NLP Outputs/" "NLP Outputs/"
+COPY datasets/FINAL_Data.csv datasets/FINAL_Data.csv
+COPY outputs/risk_alerts/ outputs/risk_alerts/
 
 # Build the store at image-build time so containers start instantly.
 # --skip-sentiment avoids pulling torch/transformers at runtime.

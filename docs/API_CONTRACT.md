@@ -2,7 +2,7 @@
 
 Brand: Beyond the Smile - UBS Fin AI Bootcamp. All endpoints are prefixed `/api` and return JSON. CORS must allow http://localhost:5173.
 
-Data source: `finai/store/*.parquet` (produced by `python -m finai.pipeline.run_pipeline`), read via `finai/app/data_access.py` helpers where possible. Alert text files live in `NLP Outputs/risk_alert_YYYY-MM-DD.txt`.
+Data source: `finai/store/*.parquet` (produced by `python -m finai.pipeline.run_pipeline`), read via `finai/app/data_access.py` helpers where possible. Alert text files live in `outputs/risk_alerts/risk_alert_YYYY-MM-DD.txt`.
 
 ## Endpoints
 
@@ -34,7 +34,7 @@ Nulls allowed for missing values. Dates ISO `YYYY-MM-DD`. start/end optional.
 All rows of sentiment_daily: `{"rows": [{"date", "doc_id", "label", "sent_score", "confidence"}]}` (may be empty).
 
 ### GET /api/alerts
-`{"alerts": [{"date": "2025-12-02", "filename": "risk_alert_2025-12-02.txt"}]}` from listing `NLP Outputs/`.
+`{"alerts": [{"date": "2025-12-02", "filename": "risk_alert_2025-12-02.txt"}]}` from listing `outputs/risk_alerts/`.
 
 ### GET /api/alerts/{date}
 `{"date": "...", "text": "full alert text"}` or 404.

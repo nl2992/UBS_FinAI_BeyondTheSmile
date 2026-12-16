@@ -36,14 +36,12 @@ finai/store/
 *.ipynb
 
 # Research/raw data directories not needed at runtime
-NLP Data/
-NLP Data Cleaned/
-Other Data/
+datasets/raw/
+datasets/news/
+notebooks/
+docs/
+environment/
 
 # Large raw data files not needed at runtime
-# (FINAL_Data.csv IS needed — keep it)
-CFETS_FXIV_ALLVOLS_3XDAILY.csv
-FinAI_Macro_BBG_Data.xlsx
 
-# Misc
-windpy.yml
+

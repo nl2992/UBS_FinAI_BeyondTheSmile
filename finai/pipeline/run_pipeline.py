@@ -5,7 +5,7 @@
 Ingests FINAL_Data.csv -> builds PCA factors -> fits HAR-X + GBM (rolling,
 no-lookahead) -> computes SHAP attributions for both -> (optionally) cleans
 news, scores sentiment with FinBERT, and generates LLM risk alerts -> writes
-everything to finai/store/*.parquet for the Streamlit app / chat tools to read.
+everything to finai/store/*.parquet for the API and chat tools to read.
 """
 from __future__ import annotations
 
@@ -212,15 +212,15 @@ def _contrib_from_windows(windows, X_all) -> pd.DataFrame:
 
 def main():
     ap = argparse.ArgumentParser(description="Run the FinAI vol + sentiment + SHAP pipeline end-to-end.")
-    ap.add_argument("--data-path", default=str(REPO_ROOT / "FINAL_Data.csv"))
+    ap.add_argument("--data-path", default=str(REPO_ROOT / "datasets" / "FINAL_Data.csv"))
     ap.add_argument("--factors", nargs="*", default=None, help="Factor columns to process, e.g. CNH_ATM_PC1")
-    ap.add_argument("--news-dir", default=str(REPO_ROOT / "NLP Data"))
-    ap.add_argument("--clean-dir", default=str(REPO_ROOT / "NLP Data Cleaned"))
-    ap.add_argument("--outputs-dir", default=str(REPO_ROOT / "NLP Outputs"))
+    ap.add_argument("--news-dir", default=str(REPO_ROOT / "datasets" / "news" / "raw"))
+    ap.add_argument("--clean-dir", default=str(REPO_ROOT / "datasets" / "news" / "cleaned"))
+    ap.add_argument("--outputs-dir", default=str(REPO_ROOT / "outputs" / "risk_alerts"))
     ap.add_argument("--store-dir", default=str(REPO_ROOT / "finai" / "store"))
     ap.add_argument("--skip-sentiment", action="store_true")
     ap.add_argument("--skip-alerts", action="store_true", help="Score sentiment but skip LLM alert generation")
-    ap.add_argument("--skip-news-cleaning", action="store_true", help="Reuse existing 'NLP Data Cleaned' files")
+    ap.add_argument("--skip-news-cleaning", action="store_true", help="Reuse existing 'datasets/news/cleaned' files")
     args = ap.parse_args()
 
     run(
