@@ -386,6 +386,18 @@ class TestRetrieval:
         top = search("risk alert for 2025-10-27", 3)
         assert any(p.date == "2025-10-27" and p.kind == "alert" for p in top)
 
+    def test_general_model_question_returns_every_factor(self) -> None:
+        from finai.app.retrieval import search
+
+        pids = {p.pid for p in search("why does HAR-X have a worse daily QLIKE than GARCH", 4)}
+        assert {f"eval:{f}" for f in __import__("finai.app.data_access", fromlist=["x"]).available_factors()} <= pids
+
+    def test_question_naming_a_factor_is_not_expanded(self) -> None:
+        from finai.app.retrieval import search
+
+        evals = [p for p in search("QLIKE results for CNH_ATM_PC1", 4) if p.pid.startswith("eval:")]
+        assert [p.pid for p in evals] == ["eval:CNH_ATM_PC1"]
+
     def test_method_question_finds_method_note(self) -> None:
         from finai.app.retrieval import search
 
