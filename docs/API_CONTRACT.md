@@ -1,8 +1,8 @@
-# Beyond the Smile - API Contract (backend :8000 ⇄ frontend :5173)
+# Beyond the Smile: API contract (backend :8000, frontend :5173)
 
-Brand: **Beyond the Smile - UBS Fin AI Bootcamp**. All endpoints prefixed `/api`. JSON everywhere. CORS must allow http://localhost:5173.
+Brand: Beyond the Smile - UBS Fin AI Bootcamp. All endpoints are prefixed `/api` and return JSON. CORS must allow http://localhost:5173.
 
-Data source: `finai/store/*.parquet` (already produced by `python -m finai.pipeline.run_pipeline`), read via `finai/app/data_access.py` helpers where possible. Alert text files live in `NLP Outputs/risk_alert_YYYY-MM-DD.txt`.
+Data source: `finai/store/*.parquet` (produced by `python -m finai.pipeline.run_pipeline`), read via `finai/app/data_access.py` helpers where possible. Alert text files live in `NLP Outputs/risk_alert_YYYY-MM-DD.txt`.
 
 ## Endpoints
 
@@ -46,7 +46,7 @@ Implementation: reuse the tool-calling loop from `finai/app/chat.py` (`run_chat_
 
 ## Frontend expectations
 - Dev server: Vite on :5173, proxy `/api` → `http://localhost:8000`.
-- Pages: **Terminal** (dashboard: factor picker, vol line chart realized/HAR-X/GBM, SHAP horizontal bar chart with model toggle + date picker, eval table), **Risk Alerts** (list + reader), **Chat** (persistent panel or page).
+- Pages: Terminal (dashboard: factor picker, vol line chart realized/HAR-X/GBM, SHAP horizontal bar chart with model toggle + date picker, eval table), Risk Alerts (list + reader), Chat (persistent panel or page).
 - Theme: dark (#111315 bg, #1B1E21 panels), UBS red #E60000 accents, white text; top bar shows "Beyond the Smile" with subtitle "UBS Fin AI Bootcamp".
 
 ## v2 additions
@@ -75,7 +75,7 @@ across the window; sum the remainder into "Other".
 ### POST /api/chat/stream
 Same request body as /api/chat. Response: Server-Sent Events (`text/event-stream`).
 Events, in order:
-- zero or more `event: tool` - `data: {"name": "get_shap_drivers", "status": "called"}` (one per tool invocation, lets the UI show "consulting store…")
+- zero or more `event: tool` - `data: {"name": "get_shap_drivers", "status": "called"}` (one per tool invocation, so the UI can show "consulting store…")
 - one or more `event: delta` - `data: {"text": "..."}` incremental assistant text
 - terminal `event: done` - `data: {}`
 - on error: `event: error` - `data: {"detail": "..."}` then close. Missing key → single error event with detail "DEEPSEEK_API_KEY not configured".
@@ -102,4 +102,4 @@ red #E60000, dark grey #2E2E2E, mid grey #6A6A6A, grid #D9D9D9, white bg):
 ### Frontend v4
 Terminal page header row gains a red-outline "Export tear sheet (PDF)" button that
 downloads /api/tearsheet for the currently selected factor + SHAP model toggle
-(plain <a href> or fetch->blob; show nothing fancy, just the download).
+(plain <a href> or fetch->blob; keep it plain: just the download).

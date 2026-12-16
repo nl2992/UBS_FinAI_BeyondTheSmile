@@ -1,6 +1,6 @@
-# Beyond the Smile - Frontend
+# Beyond the Smile: frontend
 
-USD/CNY–CNH FX volatility research terminal for the UBS Fin AI Bootcamp.
+USD/CNY and USD/CNH FX volatility research terminal for the UBS Fin AI Bootcamp.
 
 Vite + React + TypeScript + Tailwind CSS + Recharts.
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Dev server runs on http://localhost:5173 and proxies `/api` to the backend
+The dev server runs on http://localhost:5173 and proxies `/api` to the backend
 at http://localhost:8000 (see `docs/API_CONTRACT.md` in the repo root).
 
 ## Build
