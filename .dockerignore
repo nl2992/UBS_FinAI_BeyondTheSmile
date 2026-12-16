@@ -35,13 +35,7 @@ finai/store/
 # Jupyter notebooks (not needed at runtime)
 *.ipynb
 
-# Research/raw data directories not needed at runtime
-datasets/raw/
+# Research material not needed at runtime
 datasets/news/
 notebooks/
 docs/
-environment/
-
-# Large raw data files not needed at runtime
-
-
