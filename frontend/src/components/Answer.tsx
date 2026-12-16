@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** Inline markup: **bold** and [S1] citation chips. */
 function inline(text: string, onCite: (ref: string) => void, active: string | null): ReactNode[] {
   const out: ReactNode[] = []
-  const re = /\*\*(.+?)\*\*|\[(S\d+)\]/g
+  const re = /\*\*(.+?)\*\*|`([^`]+)`|\[(S\d+)\]/g
   let last = 0
   let m: RegExpExecArray | null
   let k = 0
@@ -15,8 +15,14 @@ function inline(text: string, onCite: (ref: string) => void, active: string | nu
           {m[1]}
         </strong>,
       )
+    } else if (m[2]) {
+      out.push(
+        <code key={k++} className="rounded bg-white/10 px-1 py-px font-mono text-[12px]">
+          {m[2]}
+        </code>,
+      )
     } else {
-      const ref = m[2]
+      const ref = m[3]
       out.push(
         <button
           key={k++}
@@ -39,6 +45,54 @@ function inline(text: string, onCite: (ref: string) => void, active: string | nu
 }
 
 /** Renders the small markdown subset the assistant uses: paragraphs, bullets, bold. */
+function Table({
+  lines,
+  onCite,
+  active,
+}: {
+  lines: string[]
+  onCite: (ref: string) => void
+  active: string | null
+}) {
+  const rows = lines
+    .map((l) =>
+      l
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((c) => c.trim()),
+    )
+    .filter((r) => !r.every((c) => /^:?-{2,}:?$/.test(c)))
+  const [head, ...body] = rows
+  return (
+    <div className="overflow-x-auto rounded-xl border border-edge">
+      <table className="w-full text-left text-[13px]">
+        <thead className="bg-white/[0.04] text-muted">
+          <tr>
+            {head.map((c, j) => (
+              <th key={j} className="px-3 py-1.5 font-medium">
+                {inline(c, onCite, active)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((r, j) => (
+            <tr key={j} className="border-t border-edge">
+              {r.map((c, n) => (
+                <td key={n} className="px-3 py-1.5 font-mono">
+                  {inline(c, onCite, active)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Renders the small markdown subset the assistant uses: paragraphs, bullets, tables, bold, code. */
 export default function Answer({
   text,
   onCite,
@@ -52,21 +106,31 @@ export default function Answer({
   return (
     <div className="space-y-3">
       {blocks.map((block, i) => {
-        const lines = block.split('\n')
-        const bullets = lines.filter((l) => l.startsWith('- '))
-        const head = lines.filter((l) => !l.startsWith('- '))
+        // Group consecutive lines by kind: table rows, bullets, plain text.
+        const groups: { kind: 'table' | 'bullet' | 'text'; lines: string[] }[] = []
+        for (const line of block.split('\n')) {
+          const kind = line.trim().startsWith('|') ? 'table' : line.startsWith('- ') ? 'bullet' : 'text'
+          const last = groups[groups.length - 1]
+          if (last && last.kind === kind) last.lines.push(line)
+          else groups.push({ kind, lines: [line] })
+        }
         return (
           <div key={i} className="space-y-1.5">
-            {head.length > 0 && <p>{inline(head.join(' '), onCite, active)}</p>}
-            {bullets.length > 0 && (
-              <ul className="space-y-1.5">
-                {bullets.map((b, j) => (
-                  <li key={j} className="flex gap-2">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted" />
-                    <span>{inline(b.slice(2), onCite, active)}</span>
-                  </li>
-                ))}
-              </ul>
+            {groups.map((g, j) =>
+              g.kind === 'table' ? (
+                <Table key={j} lines={g.lines} onCite={onCite} active={active} />
+              ) : g.kind === 'bullet' ? (
+                <ul key={j} className="space-y-1.5">
+                  {g.lines.map((b, n) => (
+                    <li key={n} className="flex gap-2">
+                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted" />
+                      <span>{inline(b.slice(2), onCite, active)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p key={j}>{inline(g.lines.join(' '), onCite, active)}</p>
+              ),
             )}
           </div>
         )
