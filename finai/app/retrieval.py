@@ -188,7 +188,21 @@ class Index:
             if score > 0:
                 scored.append((score, i))
         scored.sort(key=lambda s: -s[0])
-        return [self.passages[i] for _, i in scored[:k]]
+        top = [self.passages[i] for _, i in scored[:k]]
+        return self._with_all_factors(top, query)
+
+    def _with_all_factors(self, top: list[Passage], query: str) -> list[Passage]:
+        """Model results are one passage per factor. A general model question needs all of
+        them, otherwise the answer silently covers whichever factors happened to rank."""
+        if not any(p.pid.startswith("eval:") for p in top):
+            return top
+        low = query.lower()
+        evals = [p for p in self.passages if p.pid.startswith("eval:")]
+        named = {p.pid for p in evals if p.pid.split(":", 1)[1].lower() in low}
+        if named:  # the question names a factor: keep only that factor's results
+            return [p for p in top if not p.pid.startswith("eval:") or p.pid in named]
+        have = {p.pid for p in top}
+        return top + [p for p in evals if p.pid not in have]
 
 
 @lru_cache(maxsize=1)
