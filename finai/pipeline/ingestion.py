@@ -1,6 +1,4 @@
-"""Panel ingestion: mixed-format date parsing and column taxonomy.
-
-"""
+"""Panel ingestion: mixed-format date parsing and column taxonomy."""
 from __future__ import annotations
 
 import re
